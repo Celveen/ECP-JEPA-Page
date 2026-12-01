@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Execution-Conditioned Planning uses the history of a rollout to relieve stalls in latent world-model control.">
-  <meta name="theme-color" content="#0c1f24">
+  <meta name="theme-color" content="#1d4047">
   <title>ECP | When World Models Stall</title>
   <link rel="stylesheet" href="./assets/fonts/InterVariable.css">
   <link rel="stylesheet" href="./assets/fonts/InterTight.css">
   <link rel="stylesheet" href="./assets/fonts/SourceSerif4.css">
-  <link rel="stylesheet" href="./styles.css?v=18">
+  <link rel="stylesheet" href="./styles.css?v=19">
   <script defer src="./site.js?v=5"></script>
-  <script defer src="./overview.js?v=2"></script>
+  <script defer src="./overview.js?v=3"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -67,7 +67,7 @@
           <p class="opening-lead">Uses execution feedback to recover from stalls in latent world-model planning.</p>
           <div class="opening-resources" role="group" aria-label="Paper and project resources">
             <button type="button" disabled>Paper</button>
-            <a href="https://github.com/Celveen/JEPA-Stall">Code</a>
+            <a href="https://github.com/Celveen/ECP-JEPA">Code</a>
             <button type="button" disabled>Data &amp; Checkpoints</button>
           </div>
           <dl class="project-stats" aria-label="Headline results, without and with ECP">
@@ -90,9 +90,9 @@
           </dl>
         </div>
         <figure class="paper-teaser" id="paper-overview">
-          <a class="paper-teaser-stage" href="./assets/ecp-paper-overview.webp" data-motion-background="./assets/ecp-paper-overview-motion.webp"
+          <a class="paper-teaser-stage" href="./assets/ecp-paper-overview.webp?v=2" data-motion-background="./assets/ecp-paper-overview-motion.webp?v=2"
             aria-label="Open the full-size ECP overview figure">
-            <img src="./assets/ecp-paper-overview.webp" width="3840" height="1980" fetchpriority="high"
+            <img src="./assets/ecp-paper-overview.webp?v=2" width="3840" height="1980" fetchpriority="high"
               alt="A central schematic contrasts native planning that stalls near an obstacle with ECP recovery. Paired PushObj, PushT, Maze, and Rope rollouts appear on the sides.">
             <canvas class="paper-teaser-layer" aria-hidden="true" hidden></canvas>
           </a>
@@ -150,7 +150,7 @@
             <figure data-task="rope">
               <h3>Rope</h3>
               <div class="rollout-labels" aria-hidden="true"><span>Goal</span><span>DINO-WM</span><span>DINO-WM + ECP</span></div>
-              <video class="animation" src="./assets/ecp-rope.mp4" poster="./assets/ecp-rope-poster.webp" width="1376" height="448"
+              <video class="animation" src="./assets/ecp-rope.mp4?v=2" poster="./assets/ecp-rope-poster.webp?v=2" width="1376" height="448"
                 muted playsinline loop preload="none" role="img" aria-label="Rope goal, native DINO-WM rollout, and the same checkpoint with ECP, from left to right, replayed at 60 frames per second and shown at 16 times speed."></video>
               <figcaption>Every physics step of all 20 pushes, recorded at 60&nbsp;fps and shown at 16&times; speed. Both runs share pushes 1&ndash;6; once ECP engages at push 7, the same DINO-WM checkpoint brings the final Chamfer distance from 1.79 to 0.17.</figcaption>
             </figure>
