@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Execution-Conditioned Planning uses the history of a rollout to relieve stalls in latent world-model control.">
+  <meta name="theme-color" content="#ffffff">
+  <title>ECP | When World Models Stall</title>
+  <link rel="stylesheet" href="./assets/fonts/InterVariable.css">
+  <link rel="stylesheet" href="./assets/fonts/InterTight.css">
+  <link rel="stylesheet" href="./styles.css?v=17">
+  <script defer src="./site.js?v=5"></script>
+  <script defer src="./overview.js?v=2"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="opening-nav">
+    <div class="shell opening-nav-inner">
+      <a class="opening-wordmark" href="#top">ECP</a>
+      <nav class="opening-nav-links" aria-label="Page sections">
+        <a href="#abstract">Overview</a>
+        <a href="#approach">Approach</a>
+        <a href="#planning">Results</a>
+        <a href="#bibtex">BibTeX</a>
+      </nav>
+      <details class="opening-menu">
+        <summary>Explore</summary>
+        <nav class="opening-menu-content" aria-label="Mobile sections">
+          <a href="#abstract">Overview</a>
+          <a href="#qualitative-rollouts">Rollouts</a>
+          <a href="#approach">Approach</a>
+          <a href="#planning">Planning results</a>
+          <a href="#bibtex">BibTeX</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="project" id="top" aria-labelledby="project-title">
+      <div class="shell project-layout">
+        <div class="project-intro">
+          <h1 id="project-title">
+            <span class="project-name">ECP</span>
+            When World Models Stall:
+            <span class="ecp-paper-subtitle">Execution-Conditioned Planning in Latent Space</span>
+          </h1>
+          <div class="project-byline">
+            <ul class="project-authors" aria-label="Authors" role="list">
+              <li>Chen Lin<sup>1</sup></li>
+              <li>Hongwei Wang<sup>1</sup></li>
+              <li>Tu Yiyang<sup>2</sup></li>
+              <li>Jiacheng Zhou<sup>3</sup></li>
+              <li>Shuangkang Fang<sup>4,&dagger;</sup></li>
+              <li>Bin Li<sup>5,&dagger;</sup></li>
+            </ul>
+            <ul class="project-affiliations" aria-label="Affiliations" role="list">
+              <li><sup>1</sup> Tongji University</li>
+              <li><sup>2</sup> Zhejiang University of Technology</li>
+              <li><sup>3</sup> Fudan University</li>
+              <li><sup>4</sup> Beihang University</li>
+              <li><sup>5</sup> Shenzhen Institutes of Advanced Technology</li>
+            </ul>
+            <p class="project-author-note">&dagger; Corresponding authors</p>
+          </div>
+          <p class="opening-lead">Uses execution feedback to recover from stalls in latent world-model planning.</p>
+          <div class="opening-resources" role="group" aria-label="Paper and project resources">
+            <button type="button" disabled>Paper</button>
+            <a href="https://github.com/Celveen/JEPA-Stall">Code</a>
+            <button type="button" disabled>Data &amp; Checkpoints</button>
+          </div>
+        </div>
+        <figure class="paper-teaser" id="paper-overview">
+          <a class="paper-teaser-stage" href="./assets/ecp-paper-overview.webp" data-motion-background="./assets/ecp-paper-overview-motion.webp"
+            aria-label="Open the full-size ECP overview figure">
+            <img src="./assets/ecp-paper-overview.webp" width="3840" height="1980" fetchpriority="high"
+              alt="A central schematic contrasts native planning that stalls near an obstacle with ECP recovery. Paired PushObj, PushT, Maze, and Rope rollouts appear on the sides.">
+            <canvas class="paper-teaser-layer" aria-hidden="true" hidden></canvas>
+          </a>
+          <figcaption>Stall recovery and paired rollouts across four benchmarks. The Maze inset uses the medium-route evaluation.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <div class="overview-band module-gradient">
+      <section class="abstract shell" id="abstract" aria-labelledby="abstract-title" data-scroll-reveal>
+        <h2 id="abstract-title">Abstract</h2>
+        <p>A latent world-model planner can repeatedly choose similar actions even after those actions fail to make progress. Execution-Conditioned Planning (ECP) detects these stalls by comparing recent net movement in latent space with the distance remaining to the goal. It stores stalled observations and adds a local cost to revisiting them. On pushing tasks, it also briefly increases the weight of the unfinished proprioceptive goal. ECP uses the existing action optimizer and adds no learned parameters. With interaction-biased training data, it improves pushing success, and paired trials show improvements in maze navigation and rope manipulation.</p>
+      </section>
+    </div>
+
+    <section class="paper-section" id="rollouts" aria-labelledby="qualitative-rollouts" data-animation-group>
+      <div class="shell gallery">
+        <div class="section-heading" data-scroll-reveal>
+          <h2 id="qualitative-rollouts">Qualitative Rollouts</h2>
+          <p>See the goal and matched rollouts with ECP switched off and on.</p>
+        </div>
+        <div class="gallery-stage" data-scroll-reveal>
+          <fieldset class="rollout-filter" data-rollout-filter aria-controls="rollout-set" hidden>
+            <legend class="visually-hidden">Choose a rollout task</legend>
+            <label><input type="radio" name="rollout-task" value="pushobj" checked><span><span class="task-thumb thumb-pushobj" aria-hidden="true"></span>PushObj</span></label>
+            <label><input type="radio" name="rollout-task" value="pusht"><span><span class="task-thumb thumb-pusht" aria-hidden="true"></span>PushT</span></label>
+            <label><input type="radio" name="rollout-task" value="maze"><span><span class="task-thumb thumb-maze" aria-hidden="true"></span>Maze</span></label>
+            <label><input type="radio" name="rollout-task" value="rope"><span><span class="task-thumb thumb-rope" aria-hidden="true"></span>Rope</span></label>
+            <label><input type="radio" name="rollout-task" value="all"><span>All tasks</span></label>
+          </fieldset>
+          <div class="rollouts" id="rollout-set" data-rollout-set role="region" aria-label="Task rollouts">
+            <figure data-task="pushobj">
+              <h3>PushObj</h3>
+              <div class="rollout-labels" aria-hidden="true"><span>Goal</span><span>Frozen ResNet</span><span>Frozen + ECP</span></div>
+              <video class="animation" src="./assets/ecp-pushobj.mp4" poster="./assets/ecp-pushobj-poster.webp" width="1376" height="448"
+                muted playsinline loop preload="none" role="img" aria-label="PushObj goal, native rollout, and rollout with ECP, from left to right."></video>
+              <figcaption>ECP helps the frozen ResNet controller leave the stalled region and reach the target.</figcaption>
+            </figure>
+            <figure data-task="pusht">
+              <h3>PushT</h3>
+              <div class="rollout-labels" aria-hidden="true"><span>Goal</span><span>LeWM</span><span>LeWM + ECP</span></div>
+              <video class="animation" src="./assets/ecp-pusht.mp4" poster="./assets/ecp-pusht-poster.webp" width="1376" height="448"
+                muted playsinline loop preload="none" role="img" aria-label="PushT goal, native rollout, and rollout with ECP, from left to right."></video>
+              <figcaption>With ECP, LeWM reaches the goal under the red-object shift.</figcaption>
+            </figure>
+            <figure data-task="maze">
+              <h3>Maze</h3>
+              <div class="rollout-labels" aria-hidden="true"><span>Goal</span><span>AdaJEPA</span><span>AdaJEPA + ECP</span></div>
+              <video class="animation" src="./assets/ecp-maze.mp4" poster="./assets/ecp-maze-poster.webp" width="1376" height="448"
+                muted playsinline loop preload="none" role="img" aria-label="Maze goal, native rollout, and rollout with ECP, from left to right."></video>
+              <figcaption>ECP redirects AdaJEPA out of the stall and toward the goal.</figcaption>
+            </figure>
+            <figure data-task="rope">
+              <h3>Rope</h3>
+              <div class="rollout-labels" aria-hidden="true"><span>Goal</span><span>DINO-WM</span><span>DINO-WM + ECP</span></div>
+              <video class="animation" src="./assets/ecp-rope.mp4" poster="./assets/ecp-rope-poster.webp" width="1376" height="448"
+                muted playsinline loop preload="none" role="img" aria-label="Rope goal, native rollout, and rollout with ECP, from left to right."></video>
+              <figcaption>With the same DINO-WM checkpoint, ECP brings the rope closer to the target shape.</figcaption>
+            </figure>
+          </div>
+        </div>
+        <div class="animation-tools rollout-controls">
+          <div class="rollout-paging" data-rollout-paging hidden>
+            <button type="button" data-rollout-prev aria-controls="rollout-set" aria-label="Previous task"><span aria-hidden="true">↑</span> Previous</button>
+            <button type="button" data-rollout-next aria-controls="rollout-set" aria-label="Next task"><span aria-hidden="true">↓</span> Next</button>
+          </div>
+          <button type="button" data-animation-toggle hidden>Pause animations</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="paper-section method-band module-gradient" id="approach" aria-labelledby="approach-title">
+      <div class="shell" id="method">
+        <h2 id="approach-title" data-scroll-reveal>Approach</h2>
+        <ol class="method-steps" data-scroll-reveal>
+          <li>
+            <h3>Detect a stall</h3>
+            <p>Compare recent net movement in latent space with the distance remaining to the goal.</p>
+          </li>
+          <li>
+            <h3>Remember stalled states</h3>
+            <p>Stagnation memory <i>S</i> adds a local cost to revisiting states where the planner stalled.</p>
+          </li>
+          <li>
+            <h3>Reweight the unfinished goal</h3>
+            <p>On pushing tasks, reweighting <i>P</i> boosts the proprioceptive goal term for three planning calls. Maze and Rope use stagnation memory alone.</p>
+          </li>
+        </ol>
+        <figure class="paper-figure" id="method-animation" aria-labelledby="method-caption" data-scroll-reveal data-animation-group>
+          <figcaption class="animation-tools figure-tools method-animation-header">
+            <strong id="method-caption">ECP framework</strong>
+            <button type="button" data-animation-toggle hidden>Pause animation</button>
+            <button type="button" data-animation-audio hidden>Unmute</button>
+            <a href="./assets/ecp-method.webp">Open full-size diagram</a>
+          </figcaption>
+          <div class="method-player">
+            <video class="animation" src="./assets/ecp-method-animation.mp4" poster="./assets/ecp-method-animation-poster.webp" width="3840" height="2160"
+              muted playsinline loop preload="metadata" role="img" aria-label="ECP walkthrough from interaction-biased training through stall detection, stagnation memory, and temporary goal reweighting."></video>
+            <div class="animation-timeline" data-animation-timeline hidden>
+              <label class="visually-hidden" for="method-position">ECP framework progress</label>
+              <input id="method-position" type="range" min="0" max="0" step="any" value="0" disabled>
+              <span data-animation-time aria-hidden="true">0:00 / 0:00</span>
+            </div>
+          </div>
+        </figure>
+        <section class="reading method-equations" id="method-details" aria-labelledby="method-details-title">
+          <h3 id="method-details-title">Planning Objective</h3>
+          <p>ECP uses the existing optimizer. After detecting a stall, it can penalize revisits to recorded states and briefly increase the weight of the remaining proprioceptive goal.</p>
+          <div class="equation-math" tabindex="0" role="region" aria-label="Execution-conditioned planning objective">
+            <math display="block" aria-label="The optimal action block minimizes the goal cost plus the gated stall penalty.">
+            <mrow>
+              <msubsup><mi>A</mi><mi>t</mi><mo>*</mo></msubsup><mo>=</mo>
+              <munder><mrow><mi mathvariant="normal">arg</mi><mspace width="0.22em"/><mi mathvariant="normal">min</mi></mrow><mi>A</mi></munder>
+              <mo>{</mo><msub><mi>J</mi><mtext>goal</mtext></msub><mo>(</mo><mi>A</mi><mo>;</mo><msub><mi>α</mi><mi>t</mi></msub><mo>)</mo>
+              <mo>+</mo><mi>κ</mi><msub><mi>g</mi><mi>t</mi></msub><msubsup><mi>ℛ</mi><mi>t</mi><mtext>stall</mtext></msubsup><mo>(</mo><mi>A</mi><mo>)</mo><mo>}</mo>
+            </mrow>
+          </math>
+          </div>
+          <p>Here <i>α</i><sub>t</sub> weights the proprioceptive goal, <i>κ</i> sets the strength of the stall penalty, and <i>g</i><sub>t</sub> controls when it activates.</p>
+        </section>
+        <section id="summary" aria-labelledby="summary-caption">
+          <figure class="paper-figure" id="summary-animation" aria-labelledby="summary-caption" data-scroll-reveal data-animation-group>
+            <figcaption class="animation-tools figure-tools method-animation-header">
+              <strong id="summary-caption">ECP at a glance</strong>
+              <button type="button" data-animation-toggle hidden>Pause animation</button>
+              <button type="button" data-animation-audio hidden>Unmute</button>
+              <a href="./assets/ecp-summary-animation-poster.webp">Open full-size overview</a>
+            </figcaption>
+            <div class="method-player">
+              <video class="animation" src="./assets/ecp-summary-animation.mp4" poster="./assets/ecp-summary-animation-poster.webp" width="3840" height="2160"
+                muted playsinline loop preload="metadata" role="img" aria-label="Summary of the ECP feedback loop, representative rollouts, and the PushObj results."></video>
+              <div class="animation-timeline" data-animation-timeline hidden>
+                <label class="visually-hidden" for="summary-position">ECP at a glance progress</label>
+                <input id="summary-position" type="range" min="0" max="0" step="any" value="0" disabled>
+                <span data-animation-time aria-hidden="true">0:00 / 0:00</span>
+              </div>
+            </div>
+          </figure>
+        </section>
+      </div>
+    </section>
+
+    <section class="paper-section" id="planning" aria-labelledby="results-title">
+      <div class="shell">
+        <div class="reading" id="results" data-scroll-reveal>
+          <h2 id="results-title">Experimental Results</h2>
+        </div>
+        <figure class="results-table main-results-table" id="pushing-details">
+          <figcaption>For Shape Shift and Visual Shift, paired scores read <strong>GD/CEM</strong> and single scores are GD.</figcaption>
+          <div class="table-wrap" tabindex="0" role="region" aria-labelledby="results-title">
+            <table aria-labelledby="results-title">
+              <colgroup><col class="task-column"><col class="metric-column"></colgroup>
+              <colgroup span="2"></colgroup>
+              <thead>
+                <tr>
+                  <th scope="colgroup" colspan="2">Method</th>
+                  <th class="benchmark-group" id="pushobj-shapes-caption" scope="col">Shape Shift</th>
+                  <th class="benchmark-group group-divider" id="pusht-shifts-caption" scope="col">Visual Shift</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row" colspan="2">DINO-WM</th>
+                  <td class="shift-value">49.1/62.0</td><td class="shift-value group-divider">38.0/33.0</td>
+                </tr>
+                <tr>
+                  <th scope="row" colspan="2">LeWM</th>
+                  <td class="shift-value">60.6/64.0</td><td class="shift-value group-divider">39.3/40.3</td>
+                </tr>
+                <tr class="method-group-start">
+                  <th scope="row" colspan="2">Frozen, released</th>
+                  <td class="shift-value">43.7</td><td class="shift-value group-divider">44.0</td>
+                </tr>
+                <tr>
+                  <th scope="row" colspan="2">Frozen + aug.</th>
+                  <td class="shift-value">61.1</td><td class="shift-value group-divider">46.0</td>
+                </tr>
+                <tr>
+                  <th scope="row" colspan="2">Frozen + aug. + ECP</th>
+                  <td class="shift-value"><strong>72.3</strong></td><td class="shift-value group-divider"><strong>55.7</strong></td>
+                </tr>
+                <tr class="method-group-start">
+                  <th scope="row" colspan="2">AdaJEPA, released</th>
+                  <td class="shift-value">69.4</td><td class="shift-value group-divider">56.3</td>
+                </tr>
+                <tr>
+                  <th scope="row" colspan="2">AdaJEPA + aug.</th>
+                  <td class="shift-value">74.9</td><td class="shift-value group-divider">61.7</td>
+                </tr>
+                <tr>
+                  <th scope="row" colspan="2">AdaJEPA + aug. + ECP</th>
+                  <td class="shift-value"><strong>77.7</strong></td><td class="shift-value group-divider"><strong>63.7</strong></td>
+                </tr>
+              </tbody>
+              <tbody class="paired-results">
+                <tr class="paired-title"><th id="paired-caption" scope="rowgroup" colspan="4">Maze and Rope</th></tr>
+                <tr class="paired-columns"><th scope="col">Task</th><th scope="col">Metric</th><th scope="col" id="paired-native">Native</th><th scope="col" id="paired-ecp">With ECP</th></tr>
+                <tr>
+                  <th class="task-label" id="maze-result" rowspan="2">Maze</th>
+                  <th scope="row" id="maze-frozen-success">Frozen ResNet success</th>
+                  <td headers="paired-caption maze-result maze-frozen-success paired-native">48.0%</td>
+                  <td headers="paired-caption maze-result maze-frozen-success paired-ecp"><strong>50.0%</strong></td>
+                </tr>
+                <tr>
+                  <th scope="row" id="maze-adajepa-success">AdaJEPA success</th>
+                  <td headers="paired-caption maze-result maze-adajepa-success paired-native">63.0%</td>
+                  <td headers="paired-caption maze-result maze-adajepa-success paired-ecp"><strong>66.0%</strong></td>
+                </tr>
+                <tr class="method-group-start">
+                  <th class="task-label" id="rope-results" rowspan="3">Rope <span>Fixed DINO-WM</span></th>
+                  <th scope="row" id="rope-success">Success rate</th>
+                  <td headers="paired-caption rope-results rope-success paired-native">55.0%</td>
+                  <td headers="paired-caption rope-results rope-success paired-ecp"><strong>71.7%</strong></td>
+                </tr>
+                <tr>
+                  <th scope="row" id="rope-chamfer">Final Chamfer distance</th>
+                  <td headers="paired-caption rope-results rope-chamfer paired-native">0.6865</td>
+                  <td headers="paired-caption rope-results rope-chamfer paired-ecp"><strong>0.4793</strong></td>
+                </tr>
+                <tr>
+                  <th scope="row" id="rope-pushes">Average pushes</th>
+                  <td headers="paired-caption rope-results rope-pushes paired-native">12.68</td>
+                  <td headers="paired-caption rope-results rope-pushes paired-ecp"><strong>11.30</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="reading">
+            <p class="table-note">Success rates are percentages. Shape Shift averages seven shapes and Visual Shift averages six visual shifts. Each shape or visual condition uses 50 tasks with a 150-control budget. DINO-WM/LeWM and ResNet use different Shape Shift task lists.</p>
+            <p class="table-note">Aug. denotes interaction-biased training augmentation. Each Aug. row and its ECP counterpart use the same checkpoint within a task.</p>
+            <p class="table-note">Maze uses 100 tasks across five held-out layouts. Rope uses 60 matched runs with three pushes per plan. Final Chamfer distance is averaged across those runs.</p>
+          </div>
+        </figure>
+        <figure class="paper-figure results-figure" id="pushobj-ablation">
+          <a href="./assets/ecp-headline.webp" aria-label="Open the full-size PushObj comparison chart">
+            <img src="./assets/ecp-headline.webp" width="3840" height="2659" loading="lazy" decoding="async"
+              alt="Grouped bars compare PushObj success under base training, data augmentation, and augmentation with ECP for Frozen ResNet, LeWM, and AdaJEPA.">
+          </a>
+          <figcaption>PushObj success across training and planning settings. The LeWM baseline here uses random-data training.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="paper-section" id="bibtex" aria-labelledby="bibtex-title">
+      <div class="shell citation-panel" data-scroll-reveal>
+        <div class="citation-heading">
+          <h2 id="bibtex-title">BibTeX</h2>
+          <button class="citation-copy" type="button" data-copy-bibtex aria-label="Copy BibTeX" hidden>Copy</button>
+        </div>
+        <pre class="bibtex-entry"><code>@misc{linECP,
+  title  = {When World Models Stall: Execution-Conditioned Planning in Latent Space},
+  author = {Lin, Chen and Wang, Hongwei and Tu, Yiyang and
+            Zhou, Jiacheng and Fang, Shuangkang and Li, Bin},
+  note   = {Manuscript}
+}</code></pre>
+        <span class="visually-hidden" data-citation-status role="status"></span>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="shell"><a href="#top">Back to top</a></div></footer>
+</body>
+</html>
