@@ -23,7 +23,14 @@
   const playButton = root.querySelector("[data-pg-play]");
   const stepButton = root.querySelector("[data-pg-step]");
   const resetButton = root.querySelector("[data-pg-reset]");
-  const speedSelect = root.querySelector("[data-pg-speed]");
+  const speedButtons = [...root.querySelectorAll("[data-pg-speed]")];
+  let speed = 1;
+  for (const button of speedButtons) {
+    button.addEventListener("click", () => {
+      speed = Number(button.dataset.pgSpeed);
+      for (const b of speedButtons) b.setAttribute("aria-pressed", String(b === button));
+    });
+  }
   const scenarioButtons = [...root.querySelectorAll("[data-pg-scenario]")];
   const gammaInput = root.querySelector("[data-pg-gamma]");
   const kappaInput = root.querySelector("[data-pg-kappa]");
@@ -53,7 +60,9 @@
   function outputFor(input) { return root.querySelector(`output[for="${input.id}"]`); }
   function syncOutputs() {
     outputFor(gammaInput).textContent = Number(gammaInput.value).toFixed(2);
-    outputFor(kappaInput).textContent = Number(kappaInput.value).toFixed(1);
+    const lo = root.querySelector("[data-pg-gamma-lo]");
+    if (lo) lo.textContent = (Number(gammaInput.value) / 3).toFixed(2);
+    outputFor(kappaInput).textContent = Number(kappaInput.value).toFixed(0);
   }
 
   function reset(keepPlaying = false) {
@@ -127,7 +136,7 @@
     if (!playing) return;
     const dt = lastTime === null ? 0 : Math.min(80, time - lastTime);
     lastTime = time;
-    const stepMs = 46 / Number(speedSelect.value);
+    const stepMs = 46 / speed;
     moveClock += dt;
     let guard = 0;
     while (moveClock >= stepMs && guard < 40 && playing) {
@@ -149,7 +158,7 @@
 
   function updateHeat(arena, run) {
     const mem = arena.kind === "ecp" ? run.memory : [];
-    const key = JSON.stringify([task.goal, mem.length, run.p.kappa, run.p.sigma]);
+    const key = JSON.stringify([task.goal, mem.length, run.p.kappa, run.p.beta]);
     if (key === arena.heatKey) return;
     arena.heatKey = key;
     const N = 200, heat = arena.heat; heat.width = N; heat.height = N;
@@ -158,9 +167,10 @@
     for (let j = 0; j < N; j += 1) {
       for (let i = 0; i < N; i += 1) {
         const x = (i + .5) / N, y = (j + .5) / N;
-        const m = mem.length ? SP.memoryCost(x, y, mem, run.p, task.goal) : 0;
-        field[j * N + i] = SP.goalCost(x, y, task.goal) + m;
-        memField[j * N + i] = m;
+        const m = mem.length ? SP.memoryCost(x, y, mem, run.p) : 0;
+        const g = SP.goalCost(x, y, task.goal);
+        field[j * N + i] = Math.sqrt(g * g + m);   // the planner's objective, shown on a distance scale
+        memField[j * N + i] = m / (m + g * g + .02);
       }
     }
     const spacing = .07;
@@ -173,7 +183,7 @@
         const grad = Math.max(1e-6, Math.hypot(gx, gy) / 2);
         const f = c / spacing, dl = Math.min(f - Math.floor(f), Math.ceil(f) - f) * spacing / grad;
         const line = Math.max(0, 1 - dl / .9) * (grad * N > 12 ? .35 : 1);
-        const memT = Math.min(1, memField[k] / ((run.p.kappa || 1) * 1.3));
+        const memT = memField[k];
         const g = Math.min(1, c * 1.2);
         let r = 252 - 6 * g, gg = 253 - 4 * g, b = 253 - 3 * g;
         r += (92 - r) * memT * .45; gg += (126 - gg) * memT * .45; b += (153 - b) * memT * .45;
@@ -234,9 +244,11 @@
     if (arena.kind === "ecp") {
       ctx.setLineDash([S * .006, S * .005]);
       for (const m of run.memory) {
-        ctx.beginPath(); ctx.arc(m[0] * S, m[1] * S, run.p.sigma * S * .9, 0, Math.PI * 2);
+        ctx.beginPath(); ctx.arc(m[0] * S, m[1] * S, Math.sqrt(m[4]) * S, 0, Math.PI * 2);
+        ctx.globalAlpha = .18 + .32 * m[2];
         ctx.fillStyle = C.memoryFill; ctx.fill();
         ctx.strokeStyle = C.memory; ctx.lineWidth = Math.max(1, S * .0022); ctx.stroke();
+        ctx.globalAlpha = 1;
       }
       ctx.setLineDash([]);
     }
@@ -258,21 +270,35 @@
     // trail
     const pos = agentPosition(run, t);
     const path = run.path.concat(run.queue.slice(0, shownMoves(run)));
+    // older segments fade so the last few replans stay readable
+    const per = run.p.execute, recent = per * 6;
     ctx.strokeStyle = color; ctx.lineWidth = Math.max(1.2, S * .0042);
-    ctx.beginPath(); path.forEach(([x, y], i) => (i ? ctx.lineTo(x * S, y * S) : ctx.moveTo(x * S, y * S))); ctx.lineTo(pos[0] * S, pos[1] * S); ctx.stroke();
+    const fadeAt = (i) => { const age = path.length - 1 - i; return age <= recent ? 1 : Math.max(.18, 1 - (age - recent) / (per * 14)); };
+    for (let i = 1; i < path.length; i += 1) {
+      ctx.globalAlpha = fadeAt(i);
+      ctx.beginPath(); ctx.moveTo(path[i - 1][0] * S, path[i - 1][1] * S); ctx.lineTo(path[i][0] * S, path[i][1] * S); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    if (path.length) { ctx.beginPath(); ctx.moveTo(path[path.length - 1][0] * S, path[path.length - 1][1] * S); ctx.lineTo(pos[0] * S, pos[1] * S); ctx.stroke(); }
     ctx.fillStyle = color;
-    for (const [x, y] of run.checkpoints.slice(1)) { ctx.beginPath(); ctx.arc(x * S, y * S, S * .0055, 0, Math.PI * 2); ctx.fill(); }
+    run.checkpoints.slice(1).forEach(([x, y], i) => {
+      ctx.globalAlpha = fadeAt(Math.min(path.length - 1, (i + 1) * per));
+      ctx.beginPath(); ctx.arc(x * S, y * S, S * .0055, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
 
     // stall markers
     for (const s of run.stalls) {
+      ctx.globalAlpha = .45 + .55 * s.w;
       if (arena.kind === "ecp") {
-        ctx.beginPath(); ctx.arc(s.x * S, s.y * S, S * .011, 0, Math.PI * 2); ctx.fillStyle = "#fff"; ctx.fill();
+        ctx.beginPath(); ctx.arc(s.x * S, s.y * S, S * (.006 + .006 * s.w), 0, Math.PI * 2); ctx.fillStyle = "#fff"; ctx.fill();
         ctx.strokeStyle = C.ink; ctx.lineWidth = Math.max(1, S * .003); ctx.stroke();
         ctx.beginPath(); ctx.arc(s.x * S, s.y * S, S * .0045, 0, Math.PI * 2); ctx.fillStyle = C.ecp; ctx.fill();
       } else {
         const r = S * .008; ctx.strokeStyle = C.native; ctx.lineWidth = Math.max(1, S * .003);
         ctx.beginPath(); ctx.moveTo(s.x * S - r, s.y * S - r); ctx.lineTo(s.x * S + r, s.y * S + r); ctx.moveTo(s.x * S + r, s.y * S - r); ctx.lineTo(s.x * S - r, s.y * S + r); ctx.stroke();
       }
+      ctx.globalAlpha = 1;
     }
 
     // planned path
@@ -300,7 +326,8 @@
     else if (arena.kind === "ecp" && run.memory.length) { badge = "Escaping"; tone = "ecp"; }
     else if (run.replan > 0) { badge = "Moving"; }
     arena.badge.textContent = badge; arena.badge.dataset.tone = tone;
-    arena.status.textContent = `replan ${run.replan}/${run.p.budget} · d = ${d.toFixed(2)}${arena.kind === "ecp" ? ` · |S| = ${run.memory.length}` : ""}`;
+    const ratio = run.ratio === null ? "–" : run.ratio.toFixed(2);
+    arena.status.textContent = `replan ${run.replan}/${run.p.budget} · d = ${d.toFixed(2)} · r = ${ratio}${arena.kind === "ecp" ? ` · |S| = ${run.memory.length}` : ""}`;
   }
 
   function drawChart() {

@@ -10,16 +10,16 @@
     vmax: 0.018,        // max displacement per control
     radius: 0.014,      // agent radius used for collision
     horizon: 8,         // controls per plan
-    execute: 4,         // controls executed before replanning
+    execute: 5,         // controls executed before replanning
     samples: 48,
     elites: 8,
     iterations: 3,
     budget: 80,         // replans
     tolerance: 0.035,   // success radius
     window: 3,          // replans in the stall-detection window
-    gamma: 0.25,        // stall threshold: net movement < gamma * distance
-    kappa: 3,           // memory strength
-    sigma: 0.1,         // memory width
+    gamma: 0.18,        // gamma_hi: stall weight > 0 when r_t = net / distance < gamma_hi
+    kappa: 6,           // regulariser strength (toy scale)
+    beta: 0.25,         // squared support radius as a fraction of the memory's squared goal distance
   };
 
   function mulberry32(seed) {
@@ -80,17 +80,16 @@
     return [nx, ny];
   }
 
-  // Memory never penalises the goal itself: the revisit cost fades out near the goal.
-  function memoryCost(x, y, memory, p, goal) {
+  // Stagnation memory, following the paper: a compact-support quadratic hinge
+  // K_j(z) = [1 - |z - m_j|^2 / rho_j]_+^2 with rho_j = beta * d_j and amplitude s_j = d_j,
+  // where d_j is the memory's squared distance to the goal. Because beta < 1 the support
+  // never reaches the goal, so the goal is never penalised.
+  function memoryCost(x, y, memory, p) {
     let c = 0;
-    const inv = 1 / (2 * p.sigma * p.sigma);
     for (const m of memory) {
       const dx = x - m[0], dy = y - m[1];
-      c += m[2] * Math.exp(-(dx * dx + dy * dy) * inv);
-    }
-    if (goal) {
-      const t = Math.min(1, Math.hypot(x - goal[0], y - goal[1]) / (2 * p.sigma));
-      c *= t * t * (3 - 2 * t);
+      const u = 1 - (dx * dx + dy * dy) / m[4];
+      if (u > 0) c += m[2] * m[3] * u * u;
     }
     return p.kappa * c;
   }
@@ -108,11 +107,15 @@
   function planCost(x, y, actions, task, memory, p, buf) {
     rollout(x, y, actions, task.walls, p, buf);
     const H = p.horizon;
-    let c = goalCost(buf[2 * H - 2], buf[2 * H - 1], task.goal);
+    const ex = buf[2 * H - 2] - task.goal[0], ey = buf[2 * H - 1] - task.goal[1];
+    let c = ex * ex + ey * ey;   // squared goal distance, the same scale as the memory amplitude
     if (memory.length) {
-      let m = 0;
-      for (let k = 0; k < H; k += 1) m += memoryCost(buf[2 * k], buf[2 * k + 1], memory, p, task.goal);
-      c += m / H;
+      let m = 0, norm = 0;
+      for (let k = 0; k < H; k += 1) {
+        const w = 2 ** (k + 1); norm += w;
+        m += w * memoryCost(buf[2 * k], buf[2 * k + 1], memory, p);
+      }
+      c += m / norm;
     }
     return c;
   }
@@ -164,6 +167,7 @@
       path: [[task.start[0], task.start[1]]],
       checkpoints: [[task.start[0], task.start[1]]], // position at each replan boundary
       distances: [goalCost(task.start[0], task.start[1], task.goal)],
+      ratio: null,
       lastPlan: null, predicted: null, queue: [],
     };
     return state;
@@ -204,10 +208,17 @@
       if (n >= W) {
         const prev = state.checkpoints[n - W];
         const net = Math.hypot(state.x - prev[0], state.y - prev[1]);
-        if (net < p.gamma * d) {
-          state.stalls.push({ replan: state.replan, x: state.x, y: state.y });
+        const r = net / Math.max(d, 1e-6);
+        const lo = p.gamma / 3;
+        const w = Math.max(0, Math.min(1, (p.gamma - r) / (p.gamma - lo)));
+        state.ratio = r;
+        if (w > 0) {
+          state.stalls.push({ replan: state.replan, x: state.x, y: state.y, w, r });
           if (state.firstStall === null) state.firstStall = state.replan;
-          if (state.ecp) state.memory.push([state.x, state.y, 1]);
+          if (state.ecp) {
+            const dj = d * d;
+            state.memory.push([state.x, state.y, w, dj, Math.max(p.beta * dj, 1e-9)]);
+          }
           event = "stall";
         }
       }

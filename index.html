@@ -9,11 +9,11 @@
   <link rel="stylesheet" href="./assets/fonts/InterVariable.css">
   <link rel="stylesheet" href="./assets/fonts/InterTight.css">
   <link rel="stylesheet" href="./assets/fonts/SourceSerif4.css">
-  <link rel="stylesheet" href="./styles.css?v=22">
+  <link rel="stylesheet" href="./styles.css?v=24">
   <script defer src="./site.js?v=5"></script>
-  <script defer src="./overview.js?v=4"></script>
-  <script defer src="./playground-core.js?v=1"></script>
-  <script defer src="./playground.js?v=2"></script>
+  <script defer src="./overview.js?v=5"></script>
+  <script defer src="./playground-core.js?v=2"></script>
+  <script defer src="./playground.js?v=4"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -138,21 +138,21 @@
             <figure data-task="pushobj">
               <h3>PushObj</h3>
               <div class="rollout-labels" aria-hidden="true"><span>Goal</span><span>Frozen ResNet</span><span>Frozen + ECP</span></div>
-              <video class="animation" src="./assets/ecp-pushobj.mp4?v=2" poster="./assets/ecp-pushobj-poster.webp?v=2" width="1376" height="448"
+              <video class="animation" src="./assets/ecp-pushobj.mp4?v=3" poster="./assets/ecp-pushobj-poster.webp?v=3" width="1376" height="448"
                 muted playsinline loop preload="none" role="img" aria-label="PushObj goal, native rollout, and rollout with ECP, from left to right."></video>
               <figcaption>Both runs share the first 50 controls. Once a stall is detected, ECP moves the frozen ResNet controller out of the stalled region and it reaches the target at control 70; the native run stays pinned for all 150.</figcaption>
             </figure>
             <figure data-task="pusht">
               <h3>PushT</h3>
               <div class="rollout-labels" aria-hidden="true"><span>Goal</span><span>LeWM</span><span>LeWM + ECP</span></div>
-              <video class="animation" src="./assets/ecp-pusht.mp4?v=2" poster="./assets/ecp-pusht-poster.webp?v=2" width="1376" height="448"
+              <video class="animation" src="./assets/ecp-pusht.mp4?v=3" poster="./assets/ecp-pusht-poster.webp?v=3" width="1376" height="448"
                 muted playsinline loop preload="none" role="img" aria-label="PushT goal, native rollout, and rollout with ECP, from left to right."></video>
               <figcaption>Under the red-object shift, the same LeWM checkpoint stalls natively; after the stall detected at control 50, ECP reaches the goal at control 135.</figcaption>
             </figure>
             <figure data-task="maze">
               <h3>Maze</h3>
               <div class="rollout-labels" aria-hidden="true"><span>Goal</span><span>AdaJEPA</span><span>AdaJEPA + ECP</span></div>
-              <video class="animation" src="./assets/ecp-maze.mp4?v=2" poster="./assets/ecp-maze-poster.webp?v=2" width="1376" height="448"
+              <video class="animation" src="./assets/ecp-maze.mp4?v=3" poster="./assets/ecp-maze-poster.webp?v=3" width="1376" height="448"
                 muted playsinline loop preload="none" role="img" aria-label="Maze goal, native rollout, and rollout with ECP, from left to right."></video>
               <figcaption>Native AdaJEPA keeps oscillating between the upper and right-hand corridors. With gated ECP the paths split at control 46, and memory of the stalled states sends the agent down the left corridor to the goal at control 110.</figcaption>
             </figure>
@@ -190,20 +190,19 @@
               <button type="button" data-pg-scenario="trap" aria-pressed="false">U-trap</button>
               <button type="button" data-pg-scenario="pocket" aria-pressed="false">Pocket</button>
               <button type="button" data-pg-scenario="open" aria-pressed="false">Open field</button>
-              <button type="button" data-pg-scenario="custom" aria-pressed="false">Draw your own</button>
+              <button type="button" data-pg-scenario="custom" aria-pressed="false">Draw</button>
             </div>
             <div class="pg-transport">
               <button type="button" class="pg-primary" data-pg-play aria-pressed="false">Play</button>
-              <button type="button" data-pg-step>Step one replan</button>
+              <button type="button" data-pg-step aria-label="Step one replan">Step</button>
               <button type="button" data-pg-reset>New seed</button>
-              <label class="pg-speed">Speed
-                <select data-pg-speed>
-                  <option value="0.5">0.5&times;</option>
-                  <option value="1" selected>1&times;</option>
-                  <option value="2">2&times;</option>
-                  <option value="4">4&times;</option>
-                </select>
-              </label>
+              <div class="pg-speed" role="group" aria-label="Playback speed">
+                <span aria-hidden="true">Speed</span>
+                <button type="button" data-pg-speed="0.5" aria-pressed="false">&frac12;&times;</button>
+                <button type="button" data-pg-speed="1" aria-pressed="true">1&times;</button>
+                <button type="button" data-pg-speed="2" aria-pressed="false">2&times;</button>
+                <button type="button" data-pg-speed="4" aria-pressed="false">4&times;</button>
+              </div>
             </div>
           </div>
           <div class="pg-stage">
@@ -225,15 +224,15 @@
             </figure>
             <div class="pg-controls">
               <div class="pg-slider">
-                <label for="pg-gamma">Stall threshold <i>&gamma;</i></label>
-                <output for="pg-gamma">0.25</output>
-                <input id="pg-gamma" type="range" min="0.05" max="0.5" step="0.05" value="0.25" data-pg-gamma>
-                <small>Stalled when net movement over 3 replans &lt; <i>&gamma;</i> &times; distance left</small>
+                <label for="pg-gamma">Stall threshold <i>&gamma;</i><sub>hi</sub></label>
+                <output for="pg-gamma">0.18</output>
+                <input id="pg-gamma" type="range" min="0.06" max="0.4" step="0.02" value="0.18" data-pg-gamma>
+                <small><i>r</i> = net movement over 3 replans &divide; distance left. A stall is logged when <i>r</i> &lt; <i>&gamma;</i><sub>hi</sub>, with full weight below <i>&gamma;</i><sub>lo</sub> = <span data-pg-gamma-lo>0.06</span>.</small>
               </div>
               <div class="pg-slider">
                 <label for="pg-kappa">Memory strength <i>&kappa;</i></label>
-                <output for="pg-kappa">3.0</output>
-                <input id="pg-kappa" type="range" min="0" max="6" step="0.5" value="3" data-pg-kappa>
+                <output for="pg-kappa">6</output>
+                <input id="pg-kappa" type="range" min="0" max="16" step="1" value="6" data-pg-kappa>
                 <small>Set <i>&kappa;</i> = 0 and ECP behaves like native planning</small>
               </div>
               <div class="pg-toggles">
@@ -250,7 +249,7 @@
               </div>
             </div>
           </div>
-          <p class="pg-hint">Drag the start &#9675; or goal &#9733;, drag on empty space to draw a wall, and double-click a wall to remove it. This is a 2D toy with a perfect dynamics model and memory <i>S</i> only. It illustrates the mechanism and is not one of the paper&rsquo;s benchmarks.</p>
+          <p class="pg-hint">Drag the start &#9675; or goal &#9733;, drag on empty space to draw a wall, and double-click a wall to remove it. Both planners run live in your browser on every play; nothing is pre-recorded. The detector, memory kernel (support radius &radic;(<i>&beta;</i>&middot;<i>d</i><sub>j</sub>), <i>&beta;</i> = 0.25) and late-frame weighting follow the paper&rsquo;s equations. Because the detector looks only at <em>net</em> displacement, a stall is also logged when the agent presses against a wall or turns back on itself. Those marks are drawn smaller when their weight <i>w</i> is low. This is a 2D toy with a perfect dynamics model and memory <i>S</i> only, not one of the paper&rsquo;s benchmarks.</p>
           <p class="visually-hidden" aria-live="polite" data-pg-live></p>
         </div>
       </div>

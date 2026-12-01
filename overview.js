@@ -182,7 +182,7 @@
     video.preload = "none";
     video.setAttribute("aria-hidden", "true");
     video.setAttribute("tabindex", "-1");
-    video.dataset.src = `./assets/ecp-hero-${name}.mp4?v=1`;
+    video.dataset.src = `./assets/ecp-hero-${name}.mp4?v=2`;
     Object.assign(video.style, {
       left: `${left / width * 100}%`,
       top: `${top / height * 100}%`,
