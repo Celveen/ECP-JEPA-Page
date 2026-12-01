@@ -244,7 +244,7 @@
     if (arena.kind === "ecp") {
       ctx.setLineDash([S * .006, S * .005]);
       for (const m of run.memory) {
-        ctx.beginPath(); ctx.arc(m[0] * S, m[1] * S, Math.sqrt(m[4]) * S, 0, Math.PI * 2);
+        ctx.beginPath(); ctx.arc(m[0] * S, m[1] * S, Math.sqrt((1 - Math.SQRT1_2) * m[4]) * S, 0, Math.PI * 2); // penalty >= half its peak
         ctx.globalAlpha = .18 + .32 * m[2];
         ctx.fillStyle = C.memoryFill; ctx.fill();
         ctx.strokeStyle = C.memory; ctx.lineWidth = Math.max(1, S * .0022); ctx.stroke();
@@ -291,9 +291,9 @@
     for (const s of run.stalls) {
       ctx.globalAlpha = .45 + .55 * s.w;
       if (arena.kind === "ecp") {
-        ctx.beginPath(); ctx.arc(s.x * S, s.y * S, S * (.006 + .006 * s.w), 0, Math.PI * 2); ctx.fillStyle = "#fff"; ctx.fill();
+        ctx.beginPath(); ctx.arc(s.x * S, s.y * S, S * (.0045 + .0045 * s.w), 0, Math.PI * 2); ctx.fillStyle = "#fff"; ctx.fill();
         ctx.strokeStyle = C.ink; ctx.lineWidth = Math.max(1, S * .003); ctx.stroke();
-        ctx.beginPath(); ctx.arc(s.x * S, s.y * S, S * .0045, 0, Math.PI * 2); ctx.fillStyle = C.ecp; ctx.fill();
+        ctx.beginPath(); ctx.arc(s.x * S, s.y * S, S * .003, 0, Math.PI * 2); ctx.fillStyle = C.ecp; ctx.fill();
       } else {
         const r = S * .008; ctx.strokeStyle = C.native; ctx.lineWidth = Math.max(1, S * .003);
         ctx.beginPath(); ctx.moveTo(s.x * S - r, s.y * S - r); ctx.lineTo(s.x * S + r, s.y * S + r); ctx.moveTo(s.x * S + r, s.y * S - r); ctx.lineTo(s.x * S - r, s.y * S + r); ctx.stroke();

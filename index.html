@@ -13,7 +13,7 @@
   <script defer src="./site.js?v=5"></script>
   <script defer src="./overview.js?v=5"></script>
   <script defer src="./playground-core.js?v=2"></script>
-  <script defer src="./playground.js?v=4"></script>
+  <script defer src="./playground.js?v=5"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -249,7 +249,7 @@
               </div>
             </div>
           </div>
-          <p class="pg-hint">Drag the start &#9675; or goal &#9733;, drag on empty space to draw a wall, and double-click a wall to remove it. Both planners run live in your browser on every play; nothing is pre-recorded. The detector, memory kernel (support radius &radic;(<i>&beta;</i>&middot;<i>d</i><sub>j</sub>), <i>&beta;</i> = 0.25) and late-frame weighting follow the paper&rsquo;s equations. Because the detector looks only at <em>net</em> displacement, a stall is also logged when the agent presses against a wall or turns back on itself. Those marks are drawn smaller when their weight <i>w</i> is low. This is a 2D toy with a perfect dynamics model and memory <i>S</i> only, not one of the paper&rsquo;s benchmarks.</p>
+          <p class="pg-hint">Drag the start &#9675; or goal &#9733;, drag on empty space to draw a wall, and double-click a wall to remove it. Both planners run live in your browser on every play; nothing is pre-recorded. The detector, memory kernel (support radius &radic;(<i>&beta;</i>&middot;<i>d</i><sub>j</sub>), <i>&beta;</i> = 0.25) and late-frame weighting follow the paper&rsquo;s equations. Each dashed circle marks where its revisit penalty is at least half its peak; the shading shows the full support. Because the detector looks only at <em>net</em> displacement, a stall is also logged when the agent presses against a wall or turns back on itself. Those marks are drawn smaller when their weight <i>w</i> is low. This is a 2D toy with a perfect dynamics model and memory <i>S</i> only, not one of the paper&rsquo;s benchmarks.</p>
           <p class="visually-hidden" aria-live="polite" data-pg-live></p>
         </div>
       </div>
