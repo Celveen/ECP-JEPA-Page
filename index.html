@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="./assets/fonts/InterVariable.css">
   <link rel="stylesheet" href="./assets/fonts/InterTight.css">
   <link rel="stylesheet" href="./assets/fonts/SourceSerif4.css">
-  <link rel="stylesheet" href="./styles.css?v=20">
+  <link rel="stylesheet" href="./styles.css?v=21">
   <script defer src="./site.js?v=5"></script>
   <script defer src="./overview.js?v=3"></script>
 </head>
@@ -52,8 +52,8 @@
               <li>Hongwei Wang<sup>1</sup></li>
               <li>Tu Yiyang<sup>2</sup></li>
               <li>Jiacheng Zhou<sup>3</sup></li>
-              <li>Shuangkang Fang<sup>4,&dagger;</sup></li>
-              <li>Bin Li<sup>5,&dagger;</sup></li>
+              <li>Shuangkang Fang<sup>4,*</sup></li>
+              <li>Bin Li<sup>5,*</sup></li>
             </ul>
             <ul class="project-affiliations" aria-label="Affiliations" role="list">
               <li><sup>1</sup> Tongji University</li>
@@ -62,7 +62,7 @@
               <li><sup>4</sup> Beihang University</li>
               <li><sup>5</sup> Shenzhen Institutes of Advanced Technology</li>
             </ul>
-            <p class="project-author-note">&dagger; Corresponding authors</p>
+            <p class="project-author-note">* Corresponding authors</p>
           </div>
           <p class="opening-lead">Uses execution feedback to recover from stalls in latent world-model planning.</p>
           <div class="opening-resources" role="group" aria-label="Paper and project resources">
@@ -72,15 +72,19 @@
           </div>
           <dl class="project-stats" aria-label="Headline results, without and with ECP">
             <div>
-              <dt>PushObj Shape Shift success, Frozen + aug.</dt>
-              <dd><span class="stat-native">61.1</span><span class="stat-arrow" aria-hidden="true">&rarr;</span><span class="stat-ecp">72.3</span></dd>
+              <dt>PushObj success, frozen ResNet</dt>
+              <dd><span class="stat-native">43.7</span><span class="stat-arrow" aria-hidden="true">&rarr;</span><span class="stat-ecp">72.3</span></dd>
             </div>
             <div>
-              <dt>Rope success, fixed DINO-WM</dt>
-              <dd><span class="stat-native">55.0</span><span class="stat-arrow" aria-hidden="true">&rarr;</span><span class="stat-ecp">71.7</span></dd>
+              <dt>PushT success under six visual shifts, AdaJEPA</dt>
+              <dd><span class="stat-native">56.3</span><span class="stat-arrow" aria-hidden="true">&rarr;</span><span class="stat-ecp">63.7</span></dd>
             </div>
             <div>
-              <dt>Rope final Chamfer distance (lower is better)</dt>
+              <dt>Maze success on medium routes, AdaJEPA</dt>
+              <dd><span class="stat-native">72.7</span><span class="stat-arrow" aria-hidden="true">&rarr;</span><span class="stat-ecp">78.0</span></dd>
+            </div>
+            <div>
+              <dt>Rope final Chamfer distance, <span class="nowrap">DINO-WM</span> (lower is better)</dt>
               <dd><span class="stat-native">0.69</span><span class="stat-arrow" aria-hidden="true">&rarr;</span><span class="stat-ecp">0.48</span></dd>
             </div>
             <div>
@@ -96,7 +100,7 @@
               alt="A central schematic contrasts native planning that stalls near an obstacle with ECP recovery. Paired PushObj, PushT, Maze, and Rope rollouts appear on the sides.">
             <canvas class="paper-teaser-layer" aria-hidden="true" hidden></canvas>
           </a>
-          <figcaption>Stall recovery and paired rollouts across four benchmarks. The Maze inset uses the medium-route evaluation.</figcaption>
+          <figcaption>Stall recovery and paired rollouts across four benchmarks: frozen ResNet on PushObj, AdaJEPA on PushT and medium-route Maze, and DINO-WM on Rope.</figcaption>
         </figure>
       </div>
     </section>
@@ -298,15 +302,15 @@
                 <tr class="paired-title"><th id="paired-caption" scope="rowgroup" colspan="4">Maze and Rope</th></tr>
                 <tr class="paired-columns"><th scope="col">Task</th><th scope="col">Metric</th><th scope="col" id="paired-native">Native</th><th scope="col" id="paired-ecp">With ECP</th></tr>
                 <tr>
-                  <th class="task-label" id="maze-result" rowspan="2">Maze</th>
+                  <th class="task-label" id="maze-result" rowspan="2">Maze <span>Medium routes</span></th>
                   <th scope="row" id="maze-frozen-success">Frozen ResNet success</th>
-                  <td headers="paired-caption maze-result maze-frozen-success paired-native">48.0%</td>
-                  <td headers="paired-caption maze-result maze-frozen-success paired-ecp"><strong>50.0%</strong></td>
+                  <td headers="paired-caption maze-result maze-frozen-success paired-native">61.3%</td>
+                  <td headers="paired-caption maze-result maze-frozen-success paired-ecp"><strong>64.7%</strong></td>
                 </tr>
                 <tr>
                   <th scope="row" id="maze-adajepa-success">AdaJEPA success</th>
-                  <td headers="paired-caption maze-result maze-adajepa-success paired-native">63.0%</td>
-                  <td headers="paired-caption maze-result maze-adajepa-success paired-ecp"><strong>66.0%</strong></td>
+                  <td headers="paired-caption maze-result maze-adajepa-success paired-native">72.7%</td>
+                  <td headers="paired-caption maze-result maze-adajepa-success paired-ecp"><strong>78.0%</strong></td>
                 </tr>
                 <tr class="method-group-start">
                   <th class="task-label" id="rope-results" rowspan="3">Rope <span>Fixed DINO-WM</span></th>
@@ -330,7 +334,7 @@
           <div class="reading">
             <p class="table-note">Success rates are percentages. Shape Shift averages seven shapes and Visual Shift averages six visual shifts. Each shape or visual condition uses 50 tasks with a 150-control budget. DINO-WM/LeWM and ResNet use different Shape Shift task lists.</p>
             <p class="table-note">Aug. denotes interaction-biased training augmentation. Each Aug. row and its ECP counterpart use the same checkpoint within a task.</p>
-            <p class="table-note">Maze uses 100 tasks across five held-out layouts. Rope uses 60 matched runs with three pushes per plan. Final Chamfer distance is averaged across those runs.</p>
+            <p class="table-note">Maze pools 50 matched medium routes per seed over three seeds (150 runs) and succeeds within 0.5 units of the goal. ECP adds stagnation memory <i>S</i> only, activated at the first stall for Frozen ResNet and by the loss gate for AdaJEPA. Rope uses 20 targets under three seeds (60 matched runs) with three pushes per plan; Final Chamfer distance is averaged across those runs.</p>
           </div>
         </figure>
         <figure class="paper-figure results-figure" id="pushobj-ablation">
