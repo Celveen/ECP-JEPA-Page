@@ -167,6 +167,44 @@
     context.restore();
   }
 
+  // The four side panels play the paired rollouts behind them (ECP off/on).
+  const clips = [
+    ["pushobj", 4.4, 17.2, 96.8, 47.2],
+    ["maze", 4.2, 137.4, 97.2, 47.2],
+    ["pusht", 351.8, 17.2, 96.8, 47.2],
+    ["rope", 351.6, 137.6, 96.8, 47.2]
+  ].map(([name, left, top, clipWidth, clipHeight]) => {
+    const video = document.createElement("video");
+    video.className = "paper-teaser-clip";
+    video.muted = true;
+    video.loop = true;
+    video.playsInline = true;
+    video.preload = "none";
+    video.setAttribute("aria-hidden", "true");
+    video.setAttribute("tabindex", "-1");
+    video.dataset.src = `./assets/ecp-hero-${name}.mp4?v=1`;
+    Object.assign(video.style, {
+      left: `${left / width * 100}%`,
+      top: `${top / height * 100}%`,
+      width: `${clipWidth / width * 100}%`,
+      height: `${clipHeight / height * 100}%`
+    });
+    video.addEventListener("playing", () => video.classList.add("is-ready"));
+    return video;
+  });
+
+  function updateClips(active) {
+    for (const video of clips) {
+      if (active) {
+        if (!video.src) video.src = video.dataset.src;
+        video.hidden = false;
+        if (video.paused) video.play().catch(() => {});
+      } else if (!video.paused) {
+        video.pause();
+      }
+    }
+  }
+
   const backdrop = new Image();
   backdrop.alt = "";
   backdrop.className = "paper-teaser-layer";
@@ -202,8 +240,10 @@
       if (frame !== null) window.cancelAnimationFrame(frame);
       frame = null;
       lastTime = undefined;
+      updateClips(false);
       return;
     }
+    updateClips(true);
 
     if (canvas.hidden) {
       backdrop.hidden = false;
@@ -215,6 +255,7 @@
 
   backdrop.decode().then(() => {
     canvas.before(backdrop);
+    for (const video of clips) canvas.before(video);
     const visibility = new IntersectionObserver(([entry]) => {
       inView = entry.intersectionRatio >= .45;
       updatePlayback();
@@ -226,6 +267,7 @@
       if (motionPreference.matches) {
         backdrop.hidden = true;
         canvas.hidden = true;
+        for (const video of clips) { video.hidden = true; video.classList.remove("is-ready"); }
       }
       updatePlayback();
     });
