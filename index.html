@@ -4,11 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Execution-Conditioned Planning uses the history of a rollout to relieve stalls in latent world-model control.">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#0c1f24">
   <title>ECP | When World Models Stall</title>
   <link rel="stylesheet" href="./assets/fonts/InterVariable.css">
   <link rel="stylesheet" href="./assets/fonts/InterTight.css">
-  <link rel="stylesheet" href="./styles.css?v=17">
+  <link rel="stylesheet" href="./assets/fonts/SourceSerif4.css">
+  <link rel="stylesheet" href="./styles.css?v=18">
   <script defer src="./site.js?v=5"></script>
   <script defer src="./overview.js?v=2"></script>
 </head>
@@ -69,6 +70,24 @@
             <a href="https://github.com/Celveen/JEPA-Stall">Code</a>
             <button type="button" disabled>Data &amp; Checkpoints</button>
           </div>
+          <dl class="project-stats" aria-label="Headline results, without and with ECP">
+            <div>
+              <dt>PushObj Shape Shift success, Frozen + aug.</dt>
+              <dd><span class="stat-native">61.1</span><span class="stat-arrow" aria-hidden="true">&rarr;</span><span class="stat-ecp">72.3</span></dd>
+            </div>
+            <div>
+              <dt>Rope success, fixed DINO-WM</dt>
+              <dd><span class="stat-native">55.0</span><span class="stat-arrow" aria-hidden="true">&rarr;</span><span class="stat-ecp">71.7</span></dd>
+            </div>
+            <div>
+              <dt>Rope final Chamfer distance (lower is better)</dt>
+              <dd><span class="stat-native">0.69</span><span class="stat-arrow" aria-hidden="true">&rarr;</span><span class="stat-ecp">0.48</span></dd>
+            </div>
+            <div>
+              <dt>Learned parameters added</dt>
+              <dd><span class="stat-ecp">0</span></dd>
+            </div>
+          </dl>
         </div>
         <figure class="paper-teaser" id="paper-overview">
           <a class="paper-teaser-stage" href="./assets/ecp-paper-overview.webp" data-motion-background="./assets/ecp-paper-overview-motion.webp"
@@ -84,6 +103,7 @@
 
     <div class="overview-band module-gradient">
       <section class="abstract shell" id="abstract" aria-labelledby="abstract-title" data-scroll-reveal>
+        <p class="eyebrow" aria-hidden="true"><span>01</span> Overview</p>
         <h2 id="abstract-title">Abstract</h2>
         <p>A latent world-model planner can repeatedly choose similar actions even after those actions fail to make progress. Execution-Conditioned Planning (ECP) detects these stalls by comparing recent net movement in latent space with the distance remaining to the goal. It stores stalled observations and adds a local cost to revisiting them. On pushing tasks, it also briefly increases the weight of the unfinished proprioceptive goal. ECP uses the existing action optimizer and adds no learned parameters. With interaction-biased training data, it improves pushing success, and paired trials show improvements in maze navigation and rope manipulation.</p>
       </section>
@@ -92,6 +112,7 @@
     <section class="paper-section" id="rollouts" aria-labelledby="qualitative-rollouts" data-animation-group>
       <div class="shell gallery">
         <div class="section-heading" data-scroll-reveal>
+          <p class="eyebrow" aria-hidden="true"><span>02</span> Rollouts</p>
           <h2 id="qualitative-rollouts">Qualitative Rollouts</h2>
           <p>See the goal and matched rollouts with ECP switched off and on.</p>
         </div>
@@ -130,8 +151,8 @@
               <h3>Rope</h3>
               <div class="rollout-labels" aria-hidden="true"><span>Goal</span><span>DINO-WM</span><span>DINO-WM + ECP</span></div>
               <video class="animation" src="./assets/ecp-rope.mp4" poster="./assets/ecp-rope-poster.webp" width="1376" height="448"
-                muted playsinline loop preload="none" role="img" aria-label="Rope goal, native rollout, and rollout with ECP, from left to right."></video>
-              <figcaption>With the same DINO-WM checkpoint, ECP brings the rope closer to the target shape.</figcaption>
+                muted playsinline loop preload="none" role="img" aria-label="Rope goal, native DINO-WM rollout, and the same checkpoint with ECP, from left to right, replayed at 60 frames per second and shown at 16 times speed."></video>
+              <figcaption>Every physics step of all 20 pushes, recorded at 60&nbsp;fps and shown at 16&times; speed. Both runs share pushes 1&ndash;6; once ECP engages at push 7, the same DINO-WM checkpoint brings the final Chamfer distance from 1.79 to 0.17.</figcaption>
             </figure>
           </div>
         </div>
@@ -147,7 +168,10 @@
 
     <section class="paper-section method-band module-gradient" id="approach" aria-labelledby="approach-title">
       <div class="shell" id="method">
-        <h2 id="approach-title" data-scroll-reveal>Approach</h2>
+        <div class="section-heading" data-scroll-reveal>
+          <p class="eyebrow" aria-hidden="true"><span>03</span> Method</p>
+          <h2 id="approach-title">Approach</h2>
+        </div>
         <ol class="method-steps" data-scroll-reveal>
           <li>
             <h3>Detect a stall</h3>
@@ -219,6 +243,7 @@
     <section class="paper-section" id="planning" aria-labelledby="results-title">
       <div class="shell">
         <div class="reading" id="results" data-scroll-reveal>
+          <p class="eyebrow" aria-hidden="true"><span>04</span> Results</p>
           <h2 id="results-title">Experimental Results</h2>
         </div>
         <figure class="results-table main-results-table" id="pushing-details">
@@ -251,7 +276,7 @@
                   <th scope="row" colspan="2">Frozen + aug.</th>
                   <td class="shift-value">61.1</td><td class="shift-value group-divider">46.0</td>
                 </tr>
-                <tr>
+                <tr class="ecp-row">
                   <th scope="row" colspan="2">Frozen + aug. + ECP</th>
                   <td class="shift-value"><strong>72.3</strong></td><td class="shift-value group-divider"><strong>55.7</strong></td>
                 </tr>
@@ -263,7 +288,7 @@
                   <th scope="row" colspan="2">AdaJEPA + aug.</th>
                   <td class="shift-value">74.9</td><td class="shift-value group-divider">61.7</td>
                 </tr>
-                <tr>
+                <tr class="ecp-row">
                   <th scope="row" colspan="2">AdaJEPA + aug. + ECP</th>
                   <td class="shift-value"><strong>77.7</strong></td><td class="shift-value group-divider"><strong>63.7</strong></td>
                 </tr>
